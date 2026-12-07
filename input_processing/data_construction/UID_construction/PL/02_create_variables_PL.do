@@ -4192,7 +4192,7 @@ replace adultchildflag = 0 if dagfather == .  & dagmother - dag <= 15
 replace adultchildflag = 0 if dagfather - dag <= 15 & dagmother - dag <= 15 
 
 * Age cap of 45
-replace adultchildflag = 0 if dag > 45 
+replace adultchildflag = 0 if dag > 45 		// 101 changes 
 
 * Account for cases missing information
 replace adultchildflag = -9 if idmother != -9 & ///
@@ -4235,6 +4235,11 @@ replace dlftphm = 1 if adultchildflag == 0 & l.adultchildflag == 1 & ///
 	
 * Correct age fo adult child flag 
 replace adultchildflag = 0 if dag == ${age_leave_parental_home} - 1
+	
+* Don't allow variabe to capture those aging out but not actively leaving i.e. 
+* mother of father in the same house	
+replace dlftphm = -9 if dlftphm == 1 & (idmother > 0 | idfather > 0) 	
+	// 2,307 changes 
 	
 lab val dlftphm dummy
 lab var dlftphm ///
@@ -4621,6 +4626,7 @@ sort idperson swv
 * Annual gross real labour income in T-1
 egen yplgrs_annual = rowtotal(py010g py050g)
 	// missing = 0 
+	
 
 * Impose non-negativity 
 gen flag_neg_labour_annual = (yplgrs_annual < 0)
@@ -5238,17 +5244,16 @@ various related variables:
 	obs_earnings_hourly	
 */
 
-* Activity status 
-replace les_c3 = 3 if les_c3 == 1 & inrange(lhw,0,5)
-replace les_c4 = 3 if les_c4 == 1 & inrange(lhw,0,5)
-
-
-* Lagged activity status 
 xtset idperson swv
 sort idperson swv
 
-replace l1_les_c3 = 3 if l.les_c3 == 1 & l.lhw >= 0 & l.lhw <= 5 
-replace l1_les_c4 = 3 if l.les_c4 == 1 & l.lhw >= 0 & l.lhw <= 5 
+* Lagged activity status
+replace l1_les_c3 = 3 if l.les_c3 == 1 & inrange(l.lhw,0,5)
+replace l1_les_c4 = 3 if l.les_c4 == 1 & inrange(l.lhw,0,5)
+
+* Current activity status
+replace les_c3 = 3 if les_c3 == 1 & inrange(lhw,0,5)
+replace les_c4 = 3 if les_c4 == 1 & inrange(lhw,0,5)
 
 
 * Partner's activity status 
@@ -7810,6 +7815,7 @@ local files_to_drop
 	temp_dagpns.dta
 	temp_dgn.dta
 	temp_dhe.dta
+	temp_dehsp.dta
 	temp_dlltsd.dta
 	temp_lesc3.dta
 	temp_lesc4.dta
