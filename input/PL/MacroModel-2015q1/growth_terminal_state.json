@@ -1,0 +1,7 @@
+{
+  "K_terminal": 9.4101184849610063e+05,
+  "A_terminal": 2.7005823029967138e-02,
+  "handoff_time": "2015q1",
+  "projection_quarters": 320,
+  "comment": "Capital stock and TFP level at the SimPaths handoff quarter. Use as initial values for SimPaths forward projection."
+}
