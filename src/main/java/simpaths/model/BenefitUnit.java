@@ -2674,38 +2674,48 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                         return 1.;
                     } else return 0.;
                 }
+                // North_k, South_Islands_k: Couples alternative k = 10 x male band + female band, as in the estimation
+                // (asclogit casevars, base alternative 0); k = 1-4 are the alternatives in which the man does not work
                 case North_1 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITC) || getRegion().equals(Region.ITH))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_1)) ? 1 : 0;
                 }
                 case South_Islands_1 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITF) || getRegion().equals(Region.ITG))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_1)) ? 1 : 0;
                 }
 
                 case North_2 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITC) || getRegion().equals(Region.ITH))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_2)) ? 1 : 0;
                 }
                 case South_Islands_2 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITF) || getRegion().equals(Region.ITG))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_2)) ? 1 : 0;
                 }
 
                 case North_3 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITC) || getRegion().equals(Region.ITH))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_3)) ? 1 : 0;
                 }
                 case North_4 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITC) || getRegion().equals(Region.ITH))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_4)) ? 1 : 0;
                 }
                 case South_Islands_3 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITF) || getRegion().equals(Region.ITG))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_3)) ? 1 : 0;
                 }
                 case South_Islands_4 -> {
                     return (getRegion() != null && (getRegion().equals(Region.ITF) || getRegion().equals(Region.ITG))) &&
+                            (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) &&
                             (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.CATEGORY_IT_4)) ? 1 : 0;
                 }
 

@@ -5,7 +5,7 @@ package simpaths.data;
 
 import microsim.data.MultiKeyCoefficientMap;
 import microsim.data.excel.ExcelAssistant;
-//import microsim.engine.SimulationEngine;    // used by bootstrapScaleRobust (switched off)
+import microsim.engine.SimulationEngine;
 import microsim.statistics.regression.*;
 import microsim.statistics.regression.RegressionType;
 import org.apache.commons.collections4.keyvalue.MultiKey;
@@ -14,8 +14,8 @@ import org.apache.commons.collections4.map.MultiKeyMap;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.commons.math3.distribution.MultivariateNormalDistribution;
 import org.apache.commons.math3.distribution.NormalDistribution;
-//import org.apache.commons.math3.linear.SingularMatrixException;    // used by bootstrapScaleRobust (switched off)
-//import org.apache.commons.math3.random.RandomGenerator;    // used by bootstrapScaleRobust (switched off)
+import org.apache.commons.math3.linear.SingularMatrixException;
+import org.apache.commons.math3.random.RandomGenerator;
 import org.apache.commons.math3.util.Pair;
 import org.apache.commons.collections4.MapIterator;
 import simpaths.data.startingpop.DataParser;
@@ -170,7 +170,7 @@ public class Parameters {
     public static boolean USE_MIDPOINT_HOURS = false; // Applies only to realised hours of brackets that do not spread hours (Labour.spreadsRealisedHours false): if true, they realise at the bracket midpoint (min + max) / 2 instead of their representative hours. Choice-stage (utility) evaluation always uses representative hours for these brackets; brackets that spread hours are unaffected
     public static boolean useRepresentativeHoursInUtility = true; // If true, the labour-supply utility optimisation evaluates each hours bracket at its representative hours (Labour.getRepresentativeHours) rather than at the person's drawn hours; drawn hours apply only once the bracket has been chosen
     public static boolean redrawHoursEachYear = false; // If true, the position of a person's hours within their bracket is redrawn every year (at the labour-supply choice); otherwise one draw is kept for life
-    public static boolean USE_SILC_LHW_DISTRIBUTION = true; // ES and PL (SILC_LHW_DISTRIBUTION_COUNTRIES): if true, realised hours in every positive band are drawn from the EU-SILC distribution of observed weekly hours (lhw) within that band, for the person's sample type and gender (input/<CC>/silc_lhw_distribution.xlsx); the top band runs to MAX_LABOUR_HOURS_IN_WEEK. Overrides the per-band spread setting and USE_MIDPOINT_HOURS. Choice-stage evaluation still uses representative hours (useRepresentativeHoursInUtility). Ignored for other countries. If false, hours realise as set in Labour
+    public static boolean USE_SILC_LHW_DISTRIBUTION = true; // ES, PL and IT (SILC_LHW_DISTRIBUTION_COUNTRIES): if true, realised hours in every positive band are drawn from the EU-SILC distribution of observed weekly hours (lhw) within that band, for the person's sample type and gender (input/<CC>/silc_lhw_distribution.xlsx); the top band runs to MAX_LABOUR_HOURS_IN_WEEK. Overrides the per-band spread setting and USE_MIDPOINT_HOURS. Choice-stage evaluation still uses representative hours (useRepresentativeHoursInUtility). Ignored for other countries. If false, hours realise as set in Labour
 
     public static int AGE_TO_BECOME_RESPONSIBLE = 18;            // Age become reference person of own benefit unit
     public static int AGE_TO_BECOME_SEMI_RESPONSIBLE = 16;      //Age used in health processes H1, H2
@@ -423,8 +423,6 @@ public class Parameters {
     public static MultiKeyMap upratingFactorsMap = new MultiKeyMap<>();
 
     //Education level projections
-    private static MultiKeyCoefficientMap projectionsHighEdu;            //Alignment projections for High Education
-    private static MultiKeyCoefficientMap projectionsLowEdu;            //Alignment projections for Medium Education
 
     //Student share projections for alignment
 
@@ -1126,8 +1124,6 @@ public class Parameters {
 
 
         // Not currently used. Consider removing.
-        projectionsHighEdu = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "align_educLevel.xlsx"), "High", 1);
-        projectionsLowEdu = ExcelAssistant.loadCoefficientMap(resolveCountryFile(country, "align_educLevel.xlsx"), "Low", 1);
 
         //Employment alignment
         //employmentAlignment = ExcelAssistant.loadCoefficientMap("input/align_employment.xlsx", countryString, 2);
@@ -1246,65 +1242,65 @@ public class Parameters {
 
 
             //Wages
-            coeffCovarianceW1mb = RegressionUtils.bootstrap(coeffCovarianceW1mb);
-            coeffCovarianceW1ma = RegressionUtils.bootstrap(coeffCovarianceW1ma);
-            coeffCovarianceW1fb = RegressionUtils.bootstrap(coeffCovarianceW1fb);
-            coeffCovarianceW1fa = RegressionUtils.bootstrap(coeffCovarianceW1fa);
+            coeffCovarianceW1mb = bootstrapScaleRobust("coeffCovarianceW1mb", coeffCovarianceW1mb);
+            coeffCovarianceW1ma = bootstrapScaleRobust("coeffCovarianceW1ma", coeffCovarianceW1ma);
+            coeffCovarianceW1fb = bootstrapScaleRobust("coeffCovarianceW1fb", coeffCovarianceW1fb);
+            coeffCovarianceW1fa = bootstrapScaleRobust("coeffCovarianceW1fa", coeffCovarianceW1fa);
 
             //Employment selection
-            coeffCovarianceEmploymentSelectionMalesE = RegressionUtils.bootstrap(coeffCovarianceEmploymentSelectionMalesE);
-            coeffCovarianceEmploymentSelectionMalesNE = RegressionUtils.bootstrap(coeffCovarianceEmploymentSelectionMalesNE);
-            coeffCovarianceEmploymentSelectionFemalesE = RegressionUtils.bootstrap(coeffCovarianceEmploymentSelectionFemalesE);
-            coeffCovarianceEmploymentSelectionFemalesNE = RegressionUtils.bootstrap(coeffCovarianceEmploymentSelectionFemalesNE);
+            coeffCovarianceEmploymentSelectionMalesE = bootstrapScaleRobust("coeffCovarianceEmploymentSelectionMalesE", coeffCovarianceEmploymentSelectionMalesE);
+            coeffCovarianceEmploymentSelectionMalesNE = bootstrapScaleRobust("coeffCovarianceEmploymentSelectionMalesNE", coeffCovarianceEmploymentSelectionMalesNE);
+            coeffCovarianceEmploymentSelectionFemalesE = bootstrapScaleRobust("coeffCovarianceEmploymentSelectionFemalesE", coeffCovarianceEmploymentSelectionFemalesE);
+            coeffCovarianceEmploymentSelectionFemalesNE = bootstrapScaleRobust("coeffCovarianceEmploymentSelectionFemalesNE", coeffCovarianceEmploymentSelectionFemalesNE);
 
             //Labour supply utility
-            coeffLabourSupplyUtilityMales = RegressionUtils.bootstrap(coeffLabourSupplyUtilityMales);
+            coeffLabourSupplyUtilityMales = bootstrapScaleRobust("coeffLabourSupplyUtilityMales", coeffLabourSupplyUtilityMales);
             addFixedCostRegressors(coeffLabourSupplyUtilityMales,List.of("AlignmentFixedCostMen"));
-            coeffLabourSupplyUtilityFemales = RegressionUtils.bootstrap(coeffLabourSupplyUtilityFemales);
+            coeffLabourSupplyUtilityFemales = bootstrapScaleRobust("coeffLabourSupplyUtilityFemales", coeffLabourSupplyUtilityFemales);
             addFixedCostRegressors(coeffLabourSupplyUtilityFemales,List.of("AlignmentFixedCostWomen"));
-            coeffLabourSupplyUtilityMalesWithDependent = RegressionUtils.bootstrap(coeffLabourSupplyUtilityMalesWithDependent);
+            coeffLabourSupplyUtilityMalesWithDependent = bootstrapScaleRobust("coeffLabourSupplyUtilityMalesWithDependent", coeffLabourSupplyUtilityMalesWithDependent);
             addFixedCostRegressors(coeffLabourSupplyUtilityMalesWithDependent,List.of("AlignmentFixedCostMen"));
-            coeffLabourSupplyUtilityFemalesWithDependent = RegressionUtils.bootstrap(coeffLabourSupplyUtilityFemalesWithDependent);
+            coeffLabourSupplyUtilityFemalesWithDependent = bootstrapScaleRobust("coeffLabourSupplyUtilityFemalesWithDependent", coeffLabourSupplyUtilityFemalesWithDependent);
             addFixedCostRegressors(coeffLabourSupplyUtilityFemalesWithDependent,List.of("AlignmentFixedCostWomen"));
-            coeffLabourSupplyUtilityACMales = RegressionUtils.bootstrap(coeffLabourSupplyUtilityACMales);
+            coeffLabourSupplyUtilityACMales = bootstrapScaleRobust("coeffLabourSupplyUtilityACMales", coeffLabourSupplyUtilityACMales);
             addFixedCostRegressors(coeffLabourSupplyUtilityACMales,List.of("AlignmentFixedCostMen"));
-            coeffLabourSupplyUtilityACFemales = RegressionUtils.bootstrap(coeffLabourSupplyUtilityACFemales);
+            coeffLabourSupplyUtilityACFemales = bootstrapScaleRobust("coeffLabourSupplyUtilityACFemales", coeffLabourSupplyUtilityACFemales);
             addFixedCostRegressors(coeffLabourSupplyUtilityACFemales,List.of("AlignmentFixedCostWomen"));
-            coeffLabourSupplyUtilityCouples = RegressionUtils.bootstrap(coeffLabourSupplyUtilityCouples);
+            coeffLabourSupplyUtilityCouples = bootstrapScaleRobust("coeffLabourSupplyUtilityCouples", coeffLabourSupplyUtilityCouples);
             addFixedCostRegressors(coeffLabourSupplyUtilityCouples,List.of("AlignmentFixedCostMen", "AlignmentFixedCostWomen"));
 
 
 
 
             //Education
-            coeffCovarianceEducationE1a = RegressionUtils.bootstrap(coeffCovarianceEducationE1a);
-            coeffCovarianceEducationE1b = RegressionUtils.bootstrap(coeffCovarianceEducationE1b);
-            coeffCovarianceEducationE2a = RegressionUtils.bootstrap(coeffCovarianceEducationE2a);
+            coeffCovarianceEducationE1a = bootstrapScaleRobust("coeffCovarianceEducationE1a", coeffCovarianceEducationE1a);
+            coeffCovarianceEducationE1b = bootstrapScaleRobust("coeffCovarianceEducationE1b", coeffCovarianceEducationE1b);
+            coeffCovarianceEducationE2a = bootstrapScaleRobust("coeffCovarianceEducationE2a", coeffCovarianceEducationE2a);
 
             //Health
-            coeffCovarianceHealthH1 = RegressionUtils.bootstrap(coeffCovarianceHealthH1); //Note that this overrides the original coefficient map with bootstrapped values
-            coeffCovarianceHealthH2 = RegressionUtils.bootstrap(coeffCovarianceHealthH2);
+            coeffCovarianceHealthH1 = bootstrapScaleRobust("coeffCovarianceHealthH1", coeffCovarianceHealthH1); //Note that this overrides the original coefficient map with bootstrapped values
+            coeffCovarianceHealthH2 = bootstrapScaleRobust("coeffCovarianceHealthH2", coeffCovarianceHealthH2);
 
             //Non-labour income
-            coeffCovarianceIncomeI1a = RegressionUtils.bootstrap(coeffCovarianceIncomeI1a);
-            coeffCovarianceIncomeI1b = RegressionUtils.bootstrap(coeffCovarianceIncomeI1b);
+            coeffCovarianceIncomeI1a = bootstrapScaleRobust("coeffCovarianceIncomeI1a", coeffCovarianceIncomeI1a);
+            coeffCovarianceIncomeI1b = bootstrapScaleRobust("coeffCovarianceIncomeI1b", coeffCovarianceIncomeI1b);
 
             //Leave parental home
-            coeffCovarianceLeaveHomeP1 = RegressionUtils.bootstrap(coeffCovarianceLeaveHomeP1);
+            coeffCovarianceLeaveHomeP1 = bootstrapScaleRobust("coeffCovarianceLeaveHomeP1", coeffCovarianceLeaveHomeP1);
 
             //Homeownership
-            coeffCovarianceHomeownership = RegressionUtils.bootstrap(coeffCovarianceHomeownership);
+            coeffCovarianceHomeownership = bootstrapScaleRobust("coeffCovarianceHomeownership", coeffCovarianceHomeownership);
 
             //Retirement
-            coeffCovarianceRetirementR1a = RegressionUtils.bootstrap(coeffCovarianceRetirementR1a);
-            coeffCovarianceRetirementR1b = RegressionUtils.bootstrap(coeffCovarianceRetirementR1b);
+            coeffCovarianceRetirementR1a = bootstrapScaleRobust("coeffCovarianceRetirementR1a", coeffCovarianceRetirementR1a);
+            coeffCovarianceRetirementR1b = bootstrapScaleRobust("coeffCovarianceRetirementR1b", coeffCovarianceRetirementR1b);
 
             //Partnership:
-            coeffCovariancePartnershipU1 = RegressionUtils.bootstrap(coeffCovariancePartnershipU1);
-            coeffCovariancePartnershipU2 = RegressionUtils.bootstrap(coeffCovariancePartnershipU2);
+            coeffCovariancePartnershipU1 = bootstrapScaleRobust("coeffCovariancePartnershipU1", coeffCovariancePartnershipU1);
+            coeffCovariancePartnershipU2 = bootstrapScaleRobust("coeffCovariancePartnershipU2", coeffCovariancePartnershipU2);
 
             //Fertility
-            coeffCovarianceFertilityF1 = RegressionUtils.bootstrap(coeffCovarianceFertilityF1);
+            coeffCovarianceFertilityF1 = bootstrapScaleRobust("coeffCovarianceFertilityF1", coeffCovarianceFertilityF1);
 
         }
 
@@ -2118,12 +2114,6 @@ public class Parameters {
             case InSchoolAdjustment -> {
                 map = studentsTimeAdjustment;
             }
-            case HighEducationRate -> {
-                map = projectionsHighEdu;
-            }
-            case LowEducationRate -> {
-                map = projectionsLowEdu;
-            }
         }
         return map;
     }
@@ -2234,7 +2224,7 @@ public class Parameters {
                 throw new IllegalStateException("MIN_HOURS_EMPLOYED is " + MIN_HOURS_EMPLOYED + " in input/" + country
                         + "/parameters.xlsx, but Labour." + first + " starts at " + first.getMinHours(gender) + " hours for "
                         + gender + "; change both together");
-            if (country != Country.IT && top.getMaxHours(gender) != MAX_LABOUR_HOURS_IN_WEEK)
+            if (top.getMaxHours(gender) != MAX_LABOUR_HOURS_IN_WEEK)
                 throw new IllegalStateException("MAX_LABOUR_HOURS_IN_WEEK is " + MAX_LABOUR_HOURS_IN_WEEK + " in input/" + country
                         + "/parameters.xlsx, but Labour." + top + " runs to " + top.getMaxHours(gender) + " hours for "
                         + gender + "; change both together");
@@ -2242,7 +2232,7 @@ public class Parameters {
     }
 
     // Countries whose realised hours are drawn from the EU-SILC hours distributions when USE_SILC_LHW_DISTRIBUTION is true
-    private static final Set<Country> SILC_LHW_DISTRIBUTION_COUNTRIES = EnumSet.of(Country.ES, Country.PL);
+    private static final Set<Country> SILC_LHW_DISTRIBUTION_COUNTRIES = EnumSet.of(Country.ES, Country.PL, Country.IT);
     private static SilcHoursDistribution silcHoursDistribution;   // loaded in loadParameters when USE_SILC_LHW_DISTRIBUTION is true and the country is one of SILC_LHW_DISTRIBUTION_COUNTRIES
 
     /** Loads the EU-SILC hours distribution of input/<country> (USE_SILC_LHW_DISTRIBUTION, SILC_LHW_DISTRIBUTION_COUNTRIES only). */
@@ -2979,6 +2969,59 @@ public static void putPrevOrNewTarget(int year, Object newTarget, TimeSeriesVari
     }
 
 
+
+    /**
+     * Draws a regression's coefficients from N(beta, V), the estimates and their covariance matrix (bootstrapAll).
+     * Normally this is RegressionUtils.bootstrap. commons-math rejects V as singular when its smallest eigenvalue is
+     * below about 1e-12 of its largest, which also happens when V is positive definite but the coefficients' variances
+     * span many orders of magnitude. The same distribution is then drawn on the correlation scale instead
+     * (drawOnCorrelationScale). The rejected attempt draws no random numbers, so a map the standard draw accepts gets
+     * exactly the values it got before. See documentation/coefficient_draw_scale_robust.md.
+     */
+    static MultiKeyCoefficientMap bootstrapScaleRobust(String name, MultiKeyCoefficientMap map) {
+        try {
+            return RegressionUtils.bootstrap(map);
+        } catch (SingularMatrixException e) {
+            System.out.println("Coefficient draw for " + name + ": covariance matrix is singular at commons-math's "
+                    + "tolerance; drawn on the correlation scale instead");
+            return drawOnCorrelationScale(map, (RandomGenerator) SimulationEngine.getRnd());
+        }
+    }
+
+    /**
+     * Draws beta + D z, with D = diag(standard errors) and z ~ N(0, R), R = D^-1 V D^-1 the correlation matrix of the
+     * estimates. Since D R D = V, the draw is from N(beta, V), as RegressionUtils.bootstrap's, but R's conditioning
+     * depends only on how correlated the estimates are, not on their scales. A coefficient with zero variance keeps
+     * its estimate. Returns a map with only the COEFFICIENT column, as RegressionUtils.bootstrap does.
+     */
+    static MultiKeyCoefficientMap drawOnCorrelationScale(MultiKeyCoefficientMap map, RandomGenerator random) {
+        String coefficient = RegressionColumnNames.COEFFICIENT.toString();
+        List<String> regressors = new ArrayList<>();
+        for (String valueName : map.getValuesNames()) {
+            if (!coefficient.equals(valueName)) regressors.add(valueName);
+        }
+        int n = regressors.size();
+        double[] beta = new double[n];
+        double[] sd = new double[n];
+        for (int i = 0; i < n; i++) {
+            beta[i] = ((Number) map.getValue(regressors.get(i), coefficient)).doubleValue();
+            sd[i] = Math.sqrt(((Number) map.getValue(regressors.get(i), regressors.get(i))).doubleValue());
+        }
+        double[][] correlation = new double[n][n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (i == j) correlation[i][j] = 1.0;
+                else if (sd[i] > 0.0 && sd[j] > 0.0)
+                    correlation[i][j] = ((Number) map.getValue(regressors.get(i), regressors.get(j))).doubleValue() / (sd[i] * sd[j]);
+            }
+        }
+        double[] z = new MultivariateNormalDistribution(random, new double[n], correlation).sample();
+        MultiKeyCoefficientMap drawn = new MultiKeyCoefficientMap(map.getKeysNames(), new String[]{coefficient});
+        for (int i = 0; i < n; i++) {
+            drawn.putValue(regressors.get(i), beta[i] + sd[i] * z[i]);
+        }
+        return drawn;
+    }
 
     private static void validateCoefficientMapsForBootstrap(Object[][] namedMaps) {
         if (namedMaps == null) {

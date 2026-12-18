@@ -13,6 +13,7 @@ import simpaths.model.enums.EducationLevel;
 import simpaths.model.enums.Indicator;
 import simpaths.model.enums.Gender;
 import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Region;
 import simpaths.model.enums.Ydses_c5;
 import simpaths.model.Innovations;
 
@@ -227,6 +228,28 @@ public class PersonTest {
             testPerson.setDag(64);
             testPerson.setLes_c4_lag1(Les_c4.NotEmployed);
             assertEquals(0.0, testPerson.getDoubleValue(Person.DoublesVariables.Reached_Retirement_Age_Les_c2_NotEmployed_L1));
+        }
+
+        @Test
+        @DisplayName("IT region dummies IT1-IT5 follow the numbering of the IT estimates")
+        public void itRegionDummiesFollowEstimationNumbering() {
+            Person.DoublesVariables[] dummies = {Person.DoublesVariables.IT1, Person.DoublesVariables.IT2,
+                    Person.DoublesVariables.IT3, Person.DoublesVariables.IT4, Person.DoublesVariables.IT5};
+            Region[] regions = {Region.ITC, Region.ITF, Region.ITG, Region.ITH, Region.ITI};   // Northwest, South, Islands, Northeast, Central
+            for (int r = 0; r < regions.length; r++) {
+                Mockito.when(mockBenefitUnit.getRegion()).thenReturn(regions[r]);
+                for (int d = 0; d < dummies.length; d++)
+                    assertEquals(r == d ? 1.0 : 0.0, testPerson.getDoubleValue(dummies[d]), regions[r] + " / " + dummies[d]);
+            }
+        }
+
+        @Test
+        @DisplayName("Post2020 is 1 from 2021 on (IT estimates: stm > 20)")
+        public void post2020StartsIn2021() {
+            Mockito.when(mockModel.getYear()).thenReturn(2020);
+            assertEquals(0.0, testPerson.getDoubleValue(Person.DoublesVariables.Post2020));
+            Mockito.when(mockModel.getYear()).thenReturn(2021);
+            assertEquals(1.0, testPerson.getDoubleValue(Person.DoublesVariables.Post2020));
         }
 
         @Test

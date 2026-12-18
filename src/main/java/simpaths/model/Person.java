@@ -1953,6 +1953,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         GrossLabourIncomeMonthly,
         InverseMillsRatio,
         InvMillsRatio,                  //Same as InverseMillsRatio; name used by the ES and PL estimates
+        IT1,            //Italy, numbered as in the IT estimates (tab drgn1, gen(IT)): IT1 Northwest (ITC), IT2 South (ITF), IT3 Islands (ITG), IT4 Northeast (ITH), IT5 Central (ITI)
+        IT2,
+        IT3,
+        IT4,
+        IT5,
+        Post2020,       //Year after 2020: Post2020 = (stm > 20) in 01_reg_education_IT.do
         ES1, // Spain
         ES2,
         ES3,
@@ -3280,6 +3286,25 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case Deh_c4_Medium_Dag -> {
                 return (Education.Medium.equals(eduHighestC4)) ? demAge : 0.0;
+            }
+            // Italy, numbered as in the IT estimates
+            case IT1 -> {
+                return Region.ITC.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case IT2 -> {
+                return Region.ITF.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case IT3 -> {
+                return Region.ITG.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case IT4 -> {
+                return Region.ITH.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case IT5 -> {
+                return Region.ITI.equals(getRegion()) ? 1.0 : 0.0;
+            }
+            case Post2020 -> {
+                return (getYear() > 2020) ? 1. : 0.;
             }
             // Spain
             case ES1 -> {

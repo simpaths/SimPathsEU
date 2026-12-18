@@ -2,9 +2,7 @@ package simpaths.model.enums;
 
 public enum TimeSeriesVariable {
     GDP,
-    HighEducationRate,
     Inflation,
-    LowEducationRate,
     PartnershipAdjustment,
     FertilityAdjustment,
     DisabilityAdjustment,

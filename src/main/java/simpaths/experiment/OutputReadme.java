@@ -183,7 +183,6 @@ public class OutputReadme {
         out.println("| Alignment: employment | " + onOff(model.isAlignEmployment()) + " |");
         out.println("| Alignment: retirement | " + onOff(model.isAlignRetirement()) + " |");
         out.println("| Alignment: disability | " + onOff(model.isAlignDisability()) + " |");
-        out.println("| Alignment: education | " + onOff(model.isAlignEducation()) + " |");
         out.println();
         out.println("Diagnostics for the alignment routines that ran are in `AlignmentStatistics.csv`,");
         out.println("which reports the adjustment factor, the simulated share and the target share each year.");
