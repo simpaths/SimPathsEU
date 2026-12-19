@@ -44,6 +44,7 @@ public class SimPathsMultiRun extends MultiRun {
 
 	// innovation args
 	private static boolean randomSeedInnov = true;
+	private static long randomSeedStep = 1L;	// added to randomSeed before each run after the first, if randomSeedInnov
 	private static boolean intertemporalElasticityInnov = false;
 	private static boolean labourSupplyElasticityInnov = false;
 	private static boolean flagDatabaseSetup = false;
@@ -501,7 +502,7 @@ public class SimPathsMultiRun extends MultiRun {
 	private void iterateParameters(Long counter) {
 
 		if (randomSeedInnov) {
-			randomSeed++;
+			randomSeed += randomSeedStep;
 			System.out.println("Random seed " + randomSeed);
 		}
 		if (intertemporalElasticityInnov) {
@@ -523,9 +524,14 @@ public class SimPathsMultiRun extends MultiRun {
 		return multiRunMode;
 	}
 
-	/** Whether the random seed is incremented by one for each run after the first. */
+	/** Whether the random seed is incremented by {@link #getRandomSeedStep()} for each run after the first. */
 	public static boolean isRandomSeedInnov() {
 		return randomSeedInnov;
+	}
+
+	/** The amount added to the random seed for each run after the first, when {@link #isRandomSeedInnov()}. */
+	public static long getRandomSeedStep() {
+		return randomSeedStep;
 	}
 
 	/** Number of runs this experiment will execute. */

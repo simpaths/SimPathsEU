@@ -56,6 +56,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     private Household household;
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, mappedBy = "benefitUnit")
     @Fetch(FetchMode.SUBSELECT)
+    @OrderBy("key ASC")     // members load in id order, the order they were cloned in, so clone seeds match between building and reusing a saved population
     private Set<Person> members = new LinkedHashSet<>();
 
     // identifiers
@@ -235,7 +236,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     public BenefitUnit(Person p1, Person p2) {
 
         // initialise benefit unit
-        this(benefitUnitIdCounter++, (long)(p1.getBenefitUnitRandomUniform()*100000));
+        this(benefitUnitIdCounter++, Innovations.seedFromDraw(p1.getBenefitUnitRandomUniform()));
         demRgn = p1.getRegion();
         if (demRgn != p2.getRegion())
             throw new RuntimeException("ERROR - region of responsible male and female must match!");
