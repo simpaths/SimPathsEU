@@ -132,19 +132,23 @@ public class OutputReadme {
                 : "1 (single run)";
 
         // The README is written by the first run, so the seed held by the model is the first
-        // run's. SimPathsMultiRun.iterateParameters() adds one to it before each later run
-        // unless randomSeedInnov is switched off, so run k uses first + k - 1.
+        // run's. SimPathsMultiRun.iterateParameters() adds randomSeedStep to it before each later
+        // run unless randomSeedInnov is switched off, so run k uses first + (k - 1) * step.
         String seed;
         if (!Boolean.TRUE.equals(model.getFixRandomSeed())) {
             seed = "not fixed";
         } else {
             long first = model.getRandomSeedIfFixed();
+            long step = SimPathsMultiRun.getRandomSeedStep();
             if (!multiRun)
                 seed = String.valueOf(first);
-            else if (SimPathsMultiRun.isRandomSeedInnov())
-                seed = first + " to " + (first + SimPathsMultiRun.getMaxNumberOfRuns() - 1)
-                        + " (run *k* uses " + first + " + *k* - 1)";
-            else
+            else if (SimPathsMultiRun.isRandomSeedInnov() && step != 0) {
+                long last = first + (SimPathsMultiRun.getMaxNumberOfRuns() - 1) * step;
+                seed = (step == 1)
+                        ? first + " to " + last + " (run *k* uses " + first + " + *k* - 1)"
+                        : first + " to " + last + " in steps of " + step
+                                + " (run *k* uses " + first + " + (*k* - 1) × " + step + ")";
+            } else
                 seed = first + " (the same for every run)";
         }
 
@@ -174,6 +178,7 @@ public class OutputReadme {
         out.println("| Option | State |");
         out.println("|---|---|");
         out.println("| Bootstrap all regression coefficients | " + onOff(Parameters.bootstrapAll) + " |");
+        out.println("| Rebuild starting population in every run | " + onOff(Boolean.TRUE.equals(model.getRebuildPopulationEachRun())) + " |");
         out.println("| Intertemporal optimisations | " + onOff(model.getEnableIntertemporalOptimisations()) + " |");
         out.println("| Project mortality | " + onOff(model.getProjectMortality()) + " |");
         out.println("| Alignment: population | " + onOff(model.isAlignPopulation()) + " |");

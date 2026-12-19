@@ -44,4 +44,14 @@ public class Innovations {
     public long getSingleDrawLongInnov(int ii) {
         return singleDrawLongInnovs[ii];
     }
+
+    /**
+     * Seed for the stream of a new agent (newborn, new benefit unit), taken from a draw of
+     * {@link #getDoubleDraw}. {@code Random.nextDouble} makes the draw from 53 random bits,
+     * k * 2^-53, and this returns k, so seeds span [0, 2^53) rather than the 100,000 values
+     * of {@code (long)(draw * 100000)}, at which many agents shared a stream.
+     */
+    public static long seedFromDraw(double draw) {
+        return (long) (draw * 0x1.0p53);
+    }
 }
