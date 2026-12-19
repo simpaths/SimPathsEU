@@ -14,6 +14,7 @@ model_args:
 #    fixTimeTrend: true
 #    timeTrendStopsIn: 2017
 #    fixRandomSeed: true
+#    rebuildPopulationEachRun: false      # true: resample the starting population in every run with its seed, not saved (slower)
 #    sIndexTimeWindow: 5
 #    sIndexAlpha: 2
 #    sIndexDelta: 0
@@ -45,6 +46,7 @@ model_args:
 # Arguments that alter processing of the SimPathsMultiRun object
 innovation_args:
 #    randomSeedInnov: false
+#    randomSeedStep: 10                   # added to randomSeed before each run after the first (default 1)
 #    intertemporalElasticityInnov: false
 #    labourSupplyElasticityInnov: true
 
