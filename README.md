@@ -143,7 +143,7 @@ $ java -jar singlerun.jar -c PL -s 2017 -g false -t false --rebuild-db
 
 For multiple runs, `multirun.jar` takes the following options:
 
-- `-r` random seed for first run (incremented by +1 for subsequent runs)
+- `-r` random seed for first run (incremented by `randomSeedStep`, default 1, in `innovation_args` for subsequent runs)
 - `-p` simulated population size
 - `-n` number of runs
 - `-s` start year of runs
