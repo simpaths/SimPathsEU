@@ -136,6 +136,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     @GUIparameter(description = "If random seed is fixed, set to this number")
     private Long randomSeedIfFixed = 606L;
 
+    // false: reuse the starting population saved by an earlier run with the same key (Processed), so every
+    // run starts from the same resampled households. true: resample it from the input data in every run,
+    // with that run's seed, and save nothing (slower)
+    @GUIparameter(description = "Rebuild the starting population in every run (resampled with the run's seed, not saved)?")
+    private Boolean rebuildPopulationEachRun = false;
+
     @GUIparameter(description = "Time window in years for (in)security index calculation")
     private Integer sIndexTimeWindow = 5;
 
@@ -635,6 +641,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             line = "fixRandomSeed: " + fixRandomSeed;
             pw.println(line);
             line = "randomSeedIfFixed: " + randomSeedIfFixed;
+            pw.println(line);
+            line = "rebuildPopulationEachRun: " + rebuildPopulationEachRun;
             pw.println(line);
             line = "sIndexAlpha: " + sIndexAlpha;
             pw.println(line);
@@ -1410,8 +1418,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // initialise objects
 
-        double seed0 = SimulationEngine.getRnd().nextDouble();
-        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalBenefitUnit.getSeed() : (long)(seed0*100000);
+        // Every clone gets a new seed from the run's generator, a saved (ProcessedInputData) population
+        // included: the saved seeds are not reused, so each run's seed sets every agent's random stream.
+        long seed = SimulationEngine.getRnd().nextLong();
 
         BenefitUnit newBenefitUnit = new BenefitUnit(originalBenefitUnit, seed, sampleEntry);
         newBenefitUnit.setHousehold(newHousehold);
@@ -1422,8 +1431,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         Set<Person> originalPersons = originalBenefitUnit.getMembers();
         for (Person originalPerson : originalPersons) {
 
-            seed0 = SimulationEngine.getRnd().nextDouble();
-            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalPerson.getSeed() : (long)(seed0*100000);
+            seed = SimulationEngine.getRnd().nextLong();
             Person newPerson = new Person(originalPerson, seed, sampleEntry);
             newPerson.setBenefitUnit(newBenefitUnit);
             persons.add(newPerson);
@@ -2277,7 +2285,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         double aggregateHouseholdsWeight = 0.;        //Aggregate Weight of simulated benefitUnits (a weighted sum of the simulated households)
 
         //TODO: Slight differences between otherwise identical simulations arise when loading "processed" vs "unprocessed" data (distinguished by the if statement below)
-        Processed processed = getProcessed();
+        Processed processed = Boolean.TRUE.equals(rebuildPopulationEachRun) ? null : getProcessed();
+        if (Boolean.TRUE.equals(rebuildPopulationEachRun))
+            System.out.println("rebuildPopulationEachRun is on: building the starting population from the input data, without reusing or saving it");
         if (processed!=null) {
             Set<Household> households = processed.getHouseholds();
             if (households.isEmpty())
@@ -2306,6 +2316,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
             StopWatch stopwatch = new StopWatch();
             stopwatch.start();
+
+            // number agents as in the first run of the JVM, so a population rebuilt in a later run
+            // (rebuildPopulationEachRun) gets the same ids rather than continuing from the previous run's
+            Household.setHouseholdIdCounter(1L);
+            BenefitUnit.setBenefitUnitIdCounter(1L);
+            Person.setPersonIdCounter(1L);
 
             System.out.println("Initialising input dataset for assumed start year");
             inputDatabaseInteraction();
@@ -2420,9 +2436,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 }
             }
 
-            // save to processed repository
-            System.out.println("Saving compiled input data for future reference");
-            persistProcessed();
+            // save to processed repository, unless rebuilt in every run: a second saved population with the same
+            // key would make getProcessed fail ("more than one relevant dataset") in a later run that reuses it
+            if (!Boolean.TRUE.equals(rebuildPopulationEachRun)) {
+                System.out.println("Saving compiled input data for future reference");
+                persistProcessed();
+            }
 
             stopwatch.stop();
             System.out.println("Time elapsed " + stopwatch.getTime()/1000 + " seconds");
@@ -2646,6 +2665,14 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     public void setRandomSeedIfFixed(Long randomSeedIfFixed) {
         this.randomSeedIfFixed = randomSeedIfFixed;
+    }
+
+    public Boolean getRebuildPopulationEachRun() {
+        return rebuildPopulationEachRun;
+    }
+
+    public void setRebuildPopulationEachRun(Boolean rebuildPopulationEachRun) {
+        this.rebuildPopulationEachRun = rebuildPopulationEachRun;
     }
 
     public void setInterestRateInnov(double innov) {
